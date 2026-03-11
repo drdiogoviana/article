@@ -1,0 +1,8 @@
+stage=E0
+ts=2026-01-29T11:10:54+00:00
+cwd=/opt/article-saas/infra/compose
+checked_paths:
+drwxr-xr-x  7 root root   4096 Jan 28 00:38 /opt/article-canvas
+drwxrwsr-x 15 root docker 4096 Jan 23 19:57 /opt/article-saas
+drwxr-sr-x 2 root docker 4096 Jan 29 11:10 /opt/article-saas/logs/semana-07
+drwxr-sr-x 2 root docker 4096 Jan 28 22:47 /opt/article-saas/docs/semana07/exec_logs

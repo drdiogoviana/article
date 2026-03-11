@@ -1,0 +1,432 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+base_url="${BASE_URL:-http://127.0.0.1:9001}"
+ts=$(date +%Y%m%d_%H%M%S)
+log_dir="docs/semana06/exec_logs"
+log_file="${log_dir}/9_5_2_pdf_to_text_${ts}.log"
+mkdir -p "$log_dir"
+
+exec > >(tee -a "$log_file") 2>&1
+
+echo "selftest_9_5_2_pdf_to_text start ts=${ts}"
+
+env_path="/opt/article-saas/infra/compose/.env"
+
+get_env() {
+  local key="$1"
+  local default="${2:-}"
+  if [[ -n "${!key:-}" ]]; then
+    echo "${!key}"
+    return
+  fi
+  if [[ ! -f "$env_path" ]]; then
+    echo "$default"
+    return
+  fi
+  local line
+  while IFS= read -r line; do
+    if [[ "$line" == "#"* ]] || [[ -z "$line" ]]; then
+      continue
+    fi
+    if [[ "$line" == "$key="* ]]; then
+      echo "${line#*=}" | sed -e "s/^'//" -e "s/'$//" -e 's/^\"//' -e 's/\"$//'
+      return
+    fi
+  done < "$env_path"
+  echo "$default"
+}
+
+supabase_url="$(get_env SUPABASE_URL)"
+service_role="$(get_env SUPABASE_SERVICE_ROLE_KEY)"
+issuer="$(get_env SUPABASE_JWT_ISSUER)"
+audience="$(get_env SUPABASE_JWT_AUD authenticated)"
+jwt_secret="$(get_env SUPABASE_JWT_SECRET)"
+access_token_env="$(get_env SUPABASE_ACCESS_TOKEN)"
+access_token_b_env="$(get_env SUPABASE_ACCESS_TOKEN_B)"
+db_dsn="$(get_env DATABASE_URL)"
+if [[ -z "$db_dsn" ]]; then
+  db_dsn="$(get_env SUPABASE_DB_DSN)"
+fi
+
+if [[ -z "$issuer" && -n "$supabase_url" ]]; then
+  issuer="${supabase_url%/}/auth/v1"
+fi
+
+if [[ -z "$db_dsn" ]]; then
+  echo "missing DATABASE_URL or SUPABASE_DB_DSN (required to insert uploads/documents)"
+  exit 1
+fi
+
+if [[ -n "$jwt_secret" && -n "$issuer" ]]; then
+  secret_len=${#jwt_secret}
+  secret_sha=$(JWT_SECRET="$jwt_secret" python3 - <<'PY'
+import hashlib
+import os
+secret = os.environ.get("JWT_SECRET", "")
+print(hashlib.sha256(secret.encode("utf-8")).hexdigest())
+PY
+  )
+  echo "jwt_secret_len=${secret_len}"
+  echo "jwt_secret_sha256=${secret_sha}"
+fi
+
+mk_token() {
+  local subject="$1"
+  local outfile="$2"
+  python3 - <<'PY' "$jwt_secret" "$issuer" "$audience" "$subject" "$outfile"
+import sys
+import time
+from jose import jwt
+
+secret = sys.argv[1]
+issuer = sys.argv[2]
+aud = sys.argv[3]
+sub = sys.argv[4]
+outfile = sys.argv[5]
+now = int(time.time())
+payload = {
+    "sub": sub,
+    "iss": issuer,
+    "aud": aud,
+    "iat": now,
+    "exp": now + 3600,
+}
+
+token = jwt.encode(payload, secret, algorithm="HS256")
+with open(outfile, "w", encoding="utf-8") as f:
+    f.write(token)
+PY
+}
+
+tmp_a=$(mktemp)
+tmp_b=$(mktemp)
+user_a=$(python3 - <<'PY'
+import uuid
+print(uuid.uuid4())
+PY
+)
+user_b=$(python3 - <<'PY'
+import uuid
+print(uuid.uuid4())
+PY
+)
+
+if [[ -n "$access_token_env" ]]; then
+  jwt_a="$access_token_env"
+else
+  if [[ -n "$jwt_secret" && -n "$issuer" ]]; then
+    mk_token "$user_a" "$tmp_a"
+    jwt_a=$(cat "$tmp_a")
+  else
+    echo "no SUPABASE_JWT_SECRET; trying password grant for user A"
+    jwt_a=$(bash scripts/get_supabase_access_token.sh)
+  fi
+fi
+
+if [[ -n "$access_token_b_env" ]]; then
+  jwt_b="$access_token_b_env"
+else
+  if [[ -n "$jwt_secret" && -n "$issuer" ]]; then
+    mk_token "$user_b" "$tmp_b"
+    jwt_b=$(cat "$tmp_b")
+  else
+    jwt_b=""
+  fi
+fi
+
+rm -f "$tmp_a" "$tmp_b"
+
+health_code=$(curl -sS -o /dev/null -w "%{http_code}" "${base_url}/health")
+echo "health status=${health_code}"
+[[ "$health_code" == "200" ]] || { echo "health check failed"; exit 1; }
+
+openapi="$(curl -sS "${base_url}/openapi.json")"
+printf "%s" "$openapi" | grep -q '"/v1/jobs"' || { echo "missing /v1/jobs"; exit 1; }
+printf "%s" "$openapi" | grep -q '"/v1/documents/{document_id}/process"' || { echo "missing /v1/documents/{document_id}/process"; exit 1; }
+
+folder_tmp=$(mktemp)
+folder_code=$(curl -sS -o "$folder_tmp" -w "%{http_code}" \
+  -X POST "${base_url}/v1/folders" \
+  -H "Authorization: Bearer ${jwt_a}" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Selftest 9.5.2 pdf"}')
+
+echo "create folder status=${folder_code}"
+[[ "$folder_code" == "201" ]] || { cat "$folder_tmp"; echo; exit 1; }
+
+folder_id=$(python3 - <<'PY' "$folder_tmp"
+import json, sys
+print(json.load(open(sys.argv[1])).get("id", ""))
+PY
+)
+rm -f "$folder_tmp"
+[[ -n "$folder_id" ]] || { echo "missing folder_id"; exit 1; }
+echo "folder_id=${folder_id}"
+
+pdf_file="${SELFTEST_PDF_FILE:-}"
+storage_path="${SELFTEST_PDF_STORAGE_PATH:-}"
+
+if [[ -n "$pdf_file" ]]; then
+  [[ -f "$pdf_file" ]] || { echo "SELFTEST_PDF_FILE not found"; exit 1; }
+  [[ -n "$supabase_url" && -n "$service_role" ]] || { echo "missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY for upload"; exit 1; }
+  filename=$(basename "$pdf_file")
+  storage_path="users/${user_a}/folders/${folder_id}/${ts}_${filename}"
+  echo "uploading pdf to storage_path=${storage_path}"
+  upload_code=$(curl -sS -o /dev/null -w "%{http_code}" \
+    -X POST "${supabase_url%/}/storage/v1/object/uploads/${storage_path}" \
+    -H "Authorization: Bearer ${service_role}" \
+    -H "apikey: ${service_role}" \
+    -H "Content-Type: application/pdf" \
+    --data-binary "@${pdf_file}")
+  echo "storage upload status=${upload_code}"
+  [[ "$upload_code" == "200" || "$upload_code" == "201" ]] || { echo "storage upload failed"; exit 1; }
+fi
+
+if [[ -z "$storage_path" ]]; then
+  echo "missing SELFTEST_PDF_STORAGE_PATH or SELFTEST_PDF_FILE"
+  exit 1
+fi
+
+if [[ -n "$pdf_file" ]]; then
+  size_bytes=$(python3 - <<'PY' "$pdf_file"
+import os, sys
+print(os.path.getsize(sys.argv[1]))
+PY
+  )
+  original_filename=$(basename "$pdf_file")
+else
+  size_bytes=0
+  original_filename="selftest.pdf"
+fi
+
+run_db_insert() {
+  local dsn="$1"
+  local user_id="$2"
+  local folder_id="$3"
+  local storage_path="$4"
+  local original_filename="$5"
+  local size_bytes="$6"
+
+  if python3 -c 'import psycopg' >/dev/null 2>&1; then
+    python3 - "$dsn" "$user_id" "$folder_id" "$storage_path" "$original_filename" "$size_bytes" <<'PY'
+import sys
+import json
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+import psycopg
+
+dsn = sys.argv[1]
+user_id = sys.argv[2]
+folder_id = sys.argv[3]
+storage_path = sys.argv[4]
+original_filename = sys.argv[5]
+size_bytes = int(sys.argv[6])
+
+
+def ensure_sslmode(dsn: str) -> str:
+    parsed = urlparse(dsn)
+    if parsed.scheme not in ("postgres", "postgresql"):
+        return dsn
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    if "sslmode" not in query:
+        query["sslmode"] = "require"
+    new_query = urlencode(query)
+    return urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params, new_query, parsed.fragment))
+
+
+dsn = ensure_sslmode(dsn)
+
+with psycopg.connect(dsn) as conn:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO public.uploads (user_id, folder_id, storage_bucket, storage_path, original_filename, mime_type, size_bytes)
+            VALUES (%s::uuid, %s::uuid, 'uploads', %s, %s, 'application/pdf', %s)
+            RETURNING id::text;
+            """,
+            (user_id, folder_id, storage_path, original_filename, size_bytes),
+        )
+        upload_id = cur.fetchone()[0]
+        cur.execute(
+            """
+            INSERT INTO public.documents (user_id, folder_id, upload_id, title, source, status)
+            VALUES (%s::uuid, %s::uuid, %s::uuid, %s, 'upload', 'pending')
+            RETURNING id::text;
+            """,
+            (user_id, folder_id, upload_id, original_filename),
+        )
+        document_id = cur.fetchone()[0]
+
+print(json.dumps({"upload_id": upload_id, "document_id": document_id}))
+PY
+    return
+  fi
+
+  if command -v docker >/dev/null 2>&1; then
+    if docker exec article_saas_api python -c 'import psycopg' >/dev/null 2>&1; then
+      docker exec -i article_saas_api python - "$dsn" "$user_id" "$folder_id" "$storage_path" "$original_filename" "$size_bytes" <<'PY'
+import sys
+import json
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+
+import psycopg
+
+dsn = sys.argv[1]
+user_id = sys.argv[2]
+folder_id = sys.argv[3]
+storage_path = sys.argv[4]
+original_filename = sys.argv[5]
+size_bytes = int(sys.argv[6])
+
+
+def ensure_sslmode(dsn: str) -> str:
+    parsed = urlparse(dsn)
+    if parsed.scheme not in ("postgres", "postgresql"):
+        return dsn
+    query = dict(parse_qsl(parsed.query, keep_blank_values=True))
+    if "sslmode" not in query:
+        query["sslmode"] = "require"
+    new_query = urlencode(query)
+    return urlunparse((parsed.scheme, parsed.netloc, parsed.path, parsed.params, new_query, parsed.fragment))
+
+
+dsn = ensure_sslmode(dsn)
+
+with psycopg.connect(dsn) as conn:
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO public.uploads (user_id, folder_id, storage_bucket, storage_path, original_filename, mime_type, size_bytes)
+            VALUES (%s::uuid, %s::uuid, 'uploads', %s, %s, 'application/pdf', %s)
+            RETURNING id::text;
+            """,
+            (user_id, folder_id, storage_path, original_filename, size_bytes),
+        )
+        upload_id = cur.fetchone()[0]
+        cur.execute(
+            """
+            INSERT INTO public.documents (user_id, folder_id, upload_id, title, source, status)
+            VALUES (%s::uuid, %s::uuid, %s::uuid, %s, 'upload', 'pending')
+            RETURNING id::text;
+            """,
+            (user_id, folder_id, upload_id, original_filename),
+        )
+        document_id = cur.fetchone()[0]
+
+print(json.dumps({"upload_id": upload_id, "document_id": document_id}))
+PY
+      return
+    fi
+  fi
+
+  echo "psycopg not available in host or api container"
+  exit 1
+}
+
+ids_tmp=$(mktemp)
+run_db_insert "$db_dsn" "$user_a" "$folder_id" "$storage_path" "$original_filename" "$size_bytes" > "$ids_tmp"
+
+upload_id=$(python3 - <<'PY' "$ids_tmp"
+import json, sys
+print(json.load(open(sys.argv[1])).get("upload_id", ""))
+PY
+)
+document_id=$(python3 - <<'PY' "$ids_tmp"
+import json, sys
+print(json.load(open(sys.argv[1])).get("document_id", ""))
+PY
+)
+rm -f "$ids_tmp"
+[[ -n "$upload_id" && -n "$document_id" ]] || { echo "missing upload_id/document_id"; exit 1; }
+
+echo "upload_id=${upload_id}"
+echo "document_id=${document_id}"
+
+proc_tmp=$(mktemp)
+proc_code=$(curl -sS -o "$proc_tmp" -w "%{http_code}" \
+  -X POST "${base_url}/v1/documents/${document_id}/process" \
+  -H "Authorization: Bearer ${jwt_a}" \
+  -H "Content-Type: application/json" \
+  -d '{}')
+
+echo "process doc status=${proc_code}"
+[[ "$proc_code" == "202" ]] || { cat "$proc_tmp"; echo; exit 1; }
+job_id=$(python3 - <<'PY' "$proc_tmp"
+import json, sys
+print(json.load(open(sys.argv[1])).get("job_id", ""))
+PY
+)
+rm -f "$proc_tmp"
+[[ -n "$job_id" ]] || { echo "missing job_id"; exit 1; }
+
+echo "job_id=${job_id}"
+
+status=""
+max_wait=60
+for ((i=1; i<=max_wait; i++)); do
+  status_tmp=$(mktemp)
+  status_code=$(curl -sS -o "$status_tmp" -w "%{http_code}" \
+    -H "Authorization: Bearer ${jwt_a}" \
+    "${base_url}/v1/jobs/${job_id}")
+  echo "poll ${i} job_status_code=${status_code}"
+  [[ "$status_code" == "200" ]] || { cat "$status_tmp"; rm -f "$status_tmp"; exit 1; }
+  status=$(python3 - <<'PY' "$status_tmp"
+import json, sys
+print(json.load(open(sys.argv[1])).get("status", ""))
+PY
+)
+  rm -f "$status_tmp"
+  echo "job_status=${status}"
+  if [[ "$status" == "done" || "$status" == "failed" ]]; then
+    break
+  fi
+  sleep 1
+done
+
+[[ "$status" == "done" ]] || { echo "job did not complete: status=${status}"; exit 1; }
+
+doc_status=""
+for ((i=1; i<=max_wait; i++)); do
+  tmp=$(mktemp)
+  code=$(curl -sS -o "$tmp" -w "%{http_code}" \
+    -H "Authorization: Bearer ${jwt_a}" \
+    "${base_url}/v1/documents/${document_id}")
+  [[ "$code" == "200" ]] || { cat "$tmp"; rm -f "$tmp"; exit 1; }
+  doc_status=$(python3 - <<'PY' "$tmp"
+import json, sys
+print(json.load(open(sys.argv[1])).get("status", ""))
+PY
+)
+  rm -f "$tmp"
+  echo "doc_status=${doc_status}"
+  if [[ "$doc_status" == "ready" || "$doc_status" == "failed" ]]; then
+    break
+  fi
+  sleep 1
+done
+
+[[ "$doc_status" == "ready" ]] || { echo "document did not reach ready: status=${doc_status}"; exit 1; }
+
+if [[ -n "$jwt_b" ]]; then
+  cross_doc_code=$(curl -sS -o /dev/null -w "%{http_code}" \
+    -H "Authorization: Bearer ${jwt_b}" \
+    "${base_url}/v1/documents/${document_id}")
+
+  echo "cross-user get doc status=${cross_doc_code}"
+  [[ "$cross_doc_code" == "404" ]] || { echo "expected 404 for cross-user doc"; exit 1; }
+
+  cross_proc_code=$(curl -sS -o /dev/null -w "%{http_code}" \
+    -X POST "${base_url}/v1/documents/${document_id}/process" \
+    -H "Authorization: Bearer ${jwt_b}" \
+    -H "Content-Type: application/json" \
+    -d '{}')
+
+  echo "cross-user process doc status=${cross_proc_code}"
+  [[ "$cross_proc_code" == "404" ]] || { echo "expected 404 for cross-user process"; exit 1; }
+else
+  echo "cross-user checks skipped (no SUPABASE_ACCESS_TOKEN_B and no JWT_SECRET)"
+fi
+
+echo "selftest_9_5_2_pdf_to_text end"
+echo "log_file=${log_file}"

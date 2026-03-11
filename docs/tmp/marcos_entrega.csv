@@ -1,0 +1,23 @@
+ITEM,TAREFA,SEMANA,MARCO,BASELINE_2
+9.1.1,Especificação técnica + arquitetura + backlog,Semana 01 - 05 a 11/Jan/26,11/01/26,
+9.1.2,Setup repo + padrões de projeto + ambientes (dev/stage/prod),Semana 02 - 12 a 18/Jan/26,18/01/26,
+9.2.1,Auth (email/senha) + sessão + validação JWT no backend,Semana 02 - 12 a 18/Jan/26,18/01/26,
+9.2.3,RLS completo + policies por tabela + testes de isolamento,Semana 03 - 19 a 25/Jan/26,25/01/26,
+9.2.4,Rate limit + quotas + logs básicos de auditoria,Semana 03 - 19 a 25/Jan/26,25/01/26,
+9.3.1,"Telas (login, dashboard, pasta, chat) + navegação",Semana 08 - 23/Feb a 01/Mar/26,01/03/26,1/mar./2026
+9.4.1,CRUD pastas/conversas/mensagens + validações de ownership,Semana 04 - 26/Jan a 01/Feb/26,01/02/26,1/fev./2026
+9.3.2,Uploads + status de processamento + lista de documentos,Semana 08 - 23/Feb a 01/Mar/26,01/03/26,1/mar./2026
+9.4.2,Endpoint de chat com streaming (SSE/WS) + persistência,Semana 08 - 23/Feb a 01/Mar/26,01/03/26,1/mar./2026
+9.4.3,Integração LLM (chat + embeddings) com provider abstrato,Semana 09 - 02/Mar a 08/Mar/26,08/03/26,8/mar./2026
+9.5.1,Fila + retries + rastreio de jobs + status,Semana 09 - 02/Mar a 08/Mar/26,08/03/26,8/mar./2026
+9.5.2,PDF -> texto (extração + limpeza + metadados),Semana 06 - 09 a 15/Feb/26,15/02/26,
+9.5.4,Chunking + embeddings + indexação (pgvector),Semana 07 - 16 a 22/Feb/26,22/02/26,
+9.5.5,RAG por pasta (busca vetorial + contexto),Semana 08 - 23/Feb a 01/Mar/26,01/03/26,1/mar./2026
+9.7.1,"Deploy produção (TLS, secrets, backups, hardening)",Semana 09 - 02/Mar a 08/Mar/26,08/03/26,8/mar./2026
+9.7.2,Clusterização + réplicas API/worker + estratégia de rollout,Semana 10 - 09/Mar a 15/Mar/26,15/03/26,15/mar./2026
+9.7.3,Monitoramento básico + alertas,Semana 10 - 09/Mar a 15/Mar/26,15/03/26,15/mar./2026
+9.8.1,Testes integrados (fluxos principais) + correções,Semana 11 - 16/Mar a 22/Mar/26,22/03/26,22/mar./2026
+9.8.2,"Hardening final (permissões, edge cases, consumo) + polimento",Semana 12 - 23/Mar a 29/Mar/26,29/03/26,29/mar./2026
+9.2.2,Google OAuth integrado (fluxo completo + UX),Semana 13 - 30/Mar a 05/Apr/26,05/04/26,5/abr./2026
+9.5.3,Áudio -> transcrição + metadados,Semana 14 - 06/Apr a 12/Apr/26,12/04/26,12/abr./2026
+9.6.1,Pipeline YouTube (link -> transcript -> index) + erros/retries,Semana 14 - 06/Apr a 12/Apr/26,12/04/26,12/abr./2026

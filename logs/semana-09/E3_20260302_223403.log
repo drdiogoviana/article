@@ -1,0 +1,1 @@
+E3 OK: provider LLM mock/openai confirmado; LLMService usado por /assistant, /assistant/stream e /embeddings; selftest antigo nao cobre stream; evidencias 9.4.3 100% ausentes. 20260302_223403.

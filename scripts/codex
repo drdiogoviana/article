@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Executa o Codex dentro do container, no /workspace (montado do host)
+docker exec -it article_saas_codex bash -lc 'cd /workspace && codex "$@"' -- "$@"

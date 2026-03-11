@@ -1,0 +1,11 @@
+FROM node:20-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-venv python3-pip git ca-certificates curl \
+  && rm -rf /var/lib/apt/lists/*
+
+# Codex CLI dentro da imagem
+RUN npm i -g @openai/codex
+
+WORKDIR /workspace
+CMD ["sleep","infinity"]

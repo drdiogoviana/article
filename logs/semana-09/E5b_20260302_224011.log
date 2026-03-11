@@ -1,0 +1,1 @@
+E5 SUPPORT: adicionadas variaveis TEST_USER_A_EMAIL/TEST_USER_A_PASSWORD/TEST_USER_B_EMAIL/TEST_USER_B_PASSWORD no .env para gerar JWTs nao-interativos. 20260302_224011.

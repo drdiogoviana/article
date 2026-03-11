@@ -1,0 +1,2 @@
+selftest_9_5_1_jobs start ts=20260220_111649
+missing SUPABASE_JWT_SECRET or issuer/SUPABASE_URL

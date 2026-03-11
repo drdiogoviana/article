@@ -1,0 +1,27 @@
+selftest_9_5_2_pdf_to_text start ts=20260128_013940
+jwt_secret_len=88
+jwt_secret_sha256=1d016db235f14d857724e6f4118d60a78e187ee7bdf357f2d4b427430ad55ff8
+health status=200
+create folder status=201
+folder_id=5ec4138a-e8cb-4fee-bd6e-b4cdd29bcc27
+uploading pdf to storage_path=users/51094718-5356-4df3-8652-a3bf3b2b100f/folders/5ec4138a-e8cb-4fee-bd6e-b4cdd29bcc27/20260128_013940_selftest.pdf
+storage upload status=200
+upload_id=55274e2b-98fc-42aa-b86e-44a9c0062246
+document_id=b63dc9ca-63ea-4e85-bb92-052a89ebc7b2
+process doc status=202
+job_id=e082257a-135c-49da-8afa-f2bde593cbcb
+poll 1 job_status_code=200
+job_status=queued
+poll 2 job_status_code=200
+job_status=processing
+poll 3 job_status_code=200
+job_status=processing
+poll 4 job_status_code=200
+job_status=processing
+poll 5 job_status_code=200
+job_status=done
+doc_status=ready
+cross-user get doc status=404
+cross-user process doc status=404
+selftest_9_5_2_pdf_to_text end
+log_file=docs/semana06/exec_logs/9_5_2_pdf_to_text_20260128_013940.log

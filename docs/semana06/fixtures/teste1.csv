@@ -1,0 +1,40 @@
+item,tarefa,semana_num,percentual_semana,acumulado,tempo_estimado_horas,semana,marco,concluido_em,Status,tempo_realizado,,,horas_trabalhadas,em_dias
+9.1.1,Especificação técnica + arquitetura + backlog,1,"100,00","100,00",10,Semana 01 - 05 a 11/Jan/26,11/jan./2026,11/jan./2026,Concluído,13:14:00,,,13:14:00,"0,55"
+9.1.2,Setup repo + padrões de projeto + ambientes (dev/stage/prod),1,"70,00","70,00",10,Semana 01 - 05 a 11/Jan/26,,11/jan./2026,Concluído,07:28:00,,,07:28:00,"0,31"
+9.2.1,Auth (email/senha) + sessão + validação JWT no backend,1,"60,00","60,00",9,Semana 01 - 05 a 11/Jan/26,,11/jan./2026,Concluído,04:14:00,,,04:14:00,"0,18"
+9.2.3,RLS completo + policies por tabela + testes de isolamento,1,"30,00","30,00",6,Semana 01 - 05 a 11/Jan/26,,11/jan./2026,Concluído,01:34:00,,,01:34:00,"0,07"
+9.1.2,Setup repo + padrões de projeto + ambientes (dev/stage/prod),2,"30,00","100,00",5,Semana 02 - 12 a 18/Jan/26,18/jan./2026,12/jan./2026,Concluído,07:26:00,,,07:26:00,"0,31"
+9.2.1,Auth (email/senha) + sessão + validação JWT no backend,2,"40,00","100,00",6,Semana 02 - 12 a 18/Jan/26,18/jan./2026,14/jan./2026,Concluído,05:12:00,,,05:12:00,"0,22"
+9.2.3,RLS completo + policies por tabela + testes de isolamento,2,"50,00","80,00",10,Semana 02 - 12 a 18/Jan/26,,14/jan./2026,Concluído,05:12:00,,,05:12:00,"0,22"
+9.2.4,Rate limit + quotas + logs básicos de auditoria,2,"50,00","50,00",8,Semana 02 - 12 a 18/Jan/26,,15/jan./2026,Concluído,03:43:00,,,03:43:00,"0,15"
+9.4.1,CRUD pastas/conversas/mensagens + validações de ownership,2,"30,00","30,00",9,Semana 02 - 12 a 18/Jan/26,,15/jan./2026,Concluído,03:56:00,,,03:56:00,"0,16"
+9.2.3,RLS completo + policies por tabela + testes de isolamento,3,"20,00","100,00",4,Semana 03 - 19 a 25/Jan/26,25/jan./2026,14/jan./2026,Concluído,02:44:00,,,02:44:00,"0,11"
+9.2.4,Rate limit + quotas + logs básicos de auditoria,3,"50,00","100,00",7,Semana 03 - 19 a 25/Jan/26,25/jan./2026,16/jan./2026,Concluído,03:13:00,,,03:13:00,"0,13"
+9.3.1,"Telas (login, dashboard, pasta, chat) + navegação",3,"50,00","50,00",8,Semana 03 - 19 a 25/Jan/26,,21/jan./2026,Concluído,10:31:00,,,10:31:00,"0,44"
+9.4.1,CRUD pastas/conversas/mensagens + validações de ownership,3,"50,00","80,00",15,Semana 03 - 19 a 25/Jan/26,,19/jan./2026,Concluído,10:07:00,,,10:07:00,"0,42"
+9.4.3,Integração LLM (chat + embeddings) com provider abstrato,3,"30,00","30,00",5,Semana 03 - 19 a 25/Jan/26,,22/jan./2026,Concluído,03:52:00,,,03:52:00,"0,16"
+9.3.1,"Telas (login, dashboard, pasta, chat) + navegação",4,"50,00","100,00",7,Semana 04 - 26/Jan a 01/Feb/26,1/fev./2026,,Em Andamento,07:06:00,,,07:06:00,"0,30"
+9.3.2,Uploads + status de processamento + lista de documentos,4,"50,00","50,00",8,Semana 04 - 26/Jan a 01/Feb/26,,27/jan./2026,Concluído,04:39:00,,,04:39:00,"0,19"
+9.4.1,CRUD pastas/conversas/mensagens + validações de ownership,4,"20,00","100,00",6,Semana 04 - 26/Jan a 01/Feb/26,1/fev./2026,23/jan./2026,Concluído,03:28:00,,,03:28:00,"0,14"
+9.4.2,Endpoint de chat com streaming (SSE/WS) + persistência,4,"40,00","40,00",6,Semana 04 - 26/Jan a 01/Feb/26,,26/jan./2026,Concluído,03:43:00,,,03:43:00,"0,15"
+9.3.2,Uploads + status de processamento + lista de documentos,5,"50,00","100,00",7,Semana 05 - 02 a 08/Feb/26,8/fev./2026,,,,,,,
+9.4.2,Endpoint de chat com streaming (SSE/WS) + persistência,5,"60,00","100,00",9,Semana 05 - 02 a 08/Feb/26,8/fev./2026,,,,,,,
+9.4.3,Integração LLM (chat + embeddings) com provider abstrato,5,"70,00","100,00",10,Semana 05 - 02 a 08/Feb/26,8/fev./2026,,,,,,,
+9.5.1,Fila + retries + rastreio de jobs + status,5,"50,00","50,00",5,Semana 05 - 02 a 08/Feb/26,,26/jan./2026,Concluído,03:39:00,,,03:39:00,"0,15"
+9.5.1,Fila + retries + rastreio de jobs + status,6,"50,00","100,00",5,Semana 06 - 09 a 15/Feb/26,15/fev./2026,,,,,,,
+9.5.2,PDF -> texto (extração + limpeza + metadados),6,"100,00","100,00",10,Semana 06 - 09 a 15/Feb/26,15/fev./2026,27/jan./2026,Em andamento,01:54:00,,,01:54:00,"0,08"
+9.5.4,Chunking + embeddings + indexação (pgvector),6,"30,00","30,00",5,Semana 06 - 09 a 15/Feb/26,,,,,,,soma =>,"4,45"
+9.5.4,Chunking + embeddings + indexação (pgvector),7,"70,00","100,00",10,Semana 07 - 16 a 22/Feb/26,22/fev./2026,,,,,,total horas =>,"106,9166667"
+9.5.5,RAG por pasta (busca vetorial + contexto),7,"50,00","50,00",8,Semana 07 - 16 a 22/Feb/26,,,,,,,Quant. semanas =>,4
+9.5.5,RAG por pasta (busca vetorial + contexto),8,"50,00","100,00",7,Semana 08 - 23/Feb a 01/Mar/26,1/mar./2026,,,,,,média por semana =>,"26,72916667"
+9.7.1,"Deploy produção (TLS, secrets, backups, hardening)",9,"100,00","100,00",15,Semana 09 - 02 a 08/Mar/26,8/mar./2026,,,,,,,
+9.7.2,Clusterização + réplicas API/worker + estratégia de rollout,9,"100,00","100,00",15,Semana 09 - 02 a 08/Mar/26,8/mar./2026,,,,,,,
+9.7.3,Monitoramento básico + alertas,9,"40,00","40,00",6,Semana 09 - 02 a 08/Mar/26,,,,,,,,
+9.7.3,Monitoramento básico + alertas,10,"60,00","100,00",9,Semana 10 - 09 a 15/Mar/26,15/mar./2026,,,,,,,
+9.8.1,Testes integrados (fluxos principais) + correções,10,"100,00","100,00",25,Semana 10 - 09 a 15/Mar/26,15/mar./2026,,,,,,,
+9.8.2,"Hardening final (permissões, edge cases, consumo) + polimento",10,"100,00","100,00",15,Semana 10 - 09 a 15/Mar/26,15/mar./2026,,,,,,,
+9.2.2,Google OAuth integrado (fluxo completo + UX),11,"100,00","100,00",,Semana 11 - 16 a 22/Mar/26,22/mar./2026,,,,,,,
+9.5.3,Áudio -> transcrição + metadados,11,"80,00","80,00",,Semana 11 - 16 a 22/Mar/26,,,,,,,,
+9.6.1,Pipeline YouTube (link -> transcript -> index) + erros/retries,11,"70,00","70,00",,Semana 11 - 16 a 22/Mar/26,,,,,,,,
+9.5.3,Áudio -> transcrição + metadados,12,"20,00","100,00",,Semana 12 - 23 a 29/Mar/26,29/mar./2026,,,,,,,
+9.6.1,Pipeline YouTube (link -> transcript -> index) + erros/retries,12,"30,00","100,00",,Semana 12 - 23 a 29/Mar/26,29/mar./2026,,,,,,,

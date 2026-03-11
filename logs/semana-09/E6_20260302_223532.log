@@ -1,0 +1,1 @@
+E6 ATENCAO: selftest 9.4.3 falhou por falta de JWT (get_supabase_token.py requer /dev/tty). Log em docs/semana09/exec_logs/9_4_3_llm_provider_100pct_20260302_223523.log (20260302_223532).

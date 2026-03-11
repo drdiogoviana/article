@@ -1,0 +1,54 @@
+services:
+  codex:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: article_saas_codex
+    working_dir: /workspace
+    volumes:
+      - /opt/article-saas:/workspace
+      - /opt/article-saas/.codex-home:/root
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: article_saas_redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    env_file:
+      - ./.env
+    build:
+      context: ../..
+      dockerfile: api/Dockerfile
+    container_name: article_saas_api
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:9001:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      SUPABASE_JWT_AUD: ${SUPABASE_JWT_AUD}
+      SUPABASE_JWKS_URL: ${SUPABASE_JWKS_URL:-}
+      SUPABASE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER:-}
+      JWT_LEEWAY_SECONDS: ${JWT_LEEWAY_SECONDS:-60}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      APIARTICLE_AUTH_TOKEN: ${APIARTICLE_AUTH_TOKEN}
+      REDIS_URL: redis://redis:6379/0
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

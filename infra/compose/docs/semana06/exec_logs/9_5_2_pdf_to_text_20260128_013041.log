@@ -1,0 +1,12 @@
+selftest_9_5_2_pdf_to_text start ts=20260128_013041
+jwt_secret_len=88
+jwt_secret_sha256=1d016db235f14d857724e6f4118d60a78e187ee7bdf357f2d4b427430ad55ff8
+health status=200
+create folder status=201
+folder_id=13cb9657-ed98-4f6e-91ec-92a5c3ce5913
+uploading pdf to storage_path=users/a17f79b8-a68c-49e4-a714-92b110a31b8e/folders/13cb9657-ed98-4f6e-91ec-92a5c3ce5913/20260128_013041_selftest.pdf
+storage upload status=200
+upload_id=537d6341-06ae-424c-b563-663e4631a3f9
+document_id=a530926a-8179-4f19-8844-bf1d61faedb6
+process doc status=500
+Internal Server Error

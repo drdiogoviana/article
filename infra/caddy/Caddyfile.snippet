@@ -1,0 +1,17 @@
+apiarticle.drdiogoviana.com.br {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:9001
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+        X-Frame-Options "DENY"
+    }
+
+    # Log opcional. Ajuste o path conforme seu sistema.
+    # log {
+    #     output file /var/log/caddy/article-saas-api.log
+    # }
+}

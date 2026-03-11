@@ -1,0 +1,2 @@
+selftest_9_4_1_crud start ts=20260123_200544
+missing SUPABASE_JWT_SECRET or issuer/SUPABASE_URL

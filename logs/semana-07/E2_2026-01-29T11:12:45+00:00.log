@@ -1,0 +1,8 @@
+stage=E2
+ts=2026-01-29T11:12:45+00:00
+csv=/opt/article-saas/docs/inputs/00-cronograma.csv
+header:
+item,tarefa,semana_num,percentual_semana,acumulado,tempo_estimado_horas,semana,marco,concluido_em,Status,tempo_realizado
+rows_9.5.5:
+28:    28	9.5.5,RAG por pasta (busca vetorial + contexto),7,"50,00","50,00",8,Semana 07 - 16 a 22/Feb/26,,,,
+29:    29	9.5.5,RAG por pasta (busca vetorial + contexto),8,"50,00","100,00",7,Semana 08 - 23/Feb a 01/Mar/26,1/mar./2026,,,

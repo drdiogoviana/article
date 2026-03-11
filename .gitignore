@@ -1,0 +1,31 @@
+.env
+.codex-home/
+__pycache__/
+.venv/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+.DS_Store
+
+# --- local run artifacts (generated on server) ---
+docs/*.log
+docs/evidence_auth_ping_*.md
+docs/patch_*.diff
+**/*.bak.*
+scripts/evid_*.sh
+scripts/supa_login_ping.py
+
+# ---- local env (não versionar) ----
+infra/compose/.env
+
+# ---- logs de execução (não versionar) ----
+docs/**/exec_logs/
+docs/**/exec_logs_*/
+docs/**/exec_logs*/
+docs/**/*.log
+docs/**/ops_logs/run_*/
+docs/**/quarantine_*/
+.venv_pytest/
+docs/inputs/

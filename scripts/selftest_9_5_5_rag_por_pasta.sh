@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
 
-base_url="${BASE_URL:-http://127.0.0.1:9001}"
+
+base_url="${BASE_URL:-http://127.0.0.1:${API_LOCAL_PORT:-9011}}"
 base_url="$(printf '%s' "$base_url" | tr -d '[:space:]')"
 ts=$(date +%Y%m%d_%H%M%S)
 log_dir="docs/semana07/exec_logs"

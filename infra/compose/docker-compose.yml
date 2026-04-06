@@ -29,7 +29,7 @@ services:
 
   api:
     env_file:
-      - ./.env
+      - ${ENV_FILE:-./.env}
     build:
       context: ../..
       dockerfile: api/Dockerfile
@@ -38,7 +38,7 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - "9001:8000"
+      - "${API_BIND:-127.0.0.1}:${API_LOCAL_PORT:-9011}:8000"
     environment:
       APP_ENV: ${APP_ENV:-dev}
       LOG_LEVEL: ${LOG_LEVEL:-info}
@@ -58,10 +58,13 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
 
   worker:
     env_file:
-      - ./.env
+      - ${ENV_FILE:-./.env}
     build:
       context: ../..
       dockerfile: api/Dockerfile
@@ -71,3 +74,5 @@ services:
         condition: service_healthy
     command: ["python", "-m", "app.worker.jobs_worker"]
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true

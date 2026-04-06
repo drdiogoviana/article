@@ -1,26 +1,34 @@
 Objetivo
-- Concluir o item 9.3.1 — Telas (login, dashboard, pasta, chat) + navegação (Semana 03 + Semana 09 = 100%), com alinhamento completo Front + Infra + Backend para destravar 9.7.x e 9.8.x.
+- Sessão 2026-03-29 (continuação): Trabalho de UI/UX no frontend `/opt/article-canvas` — cleanup dos elementos 3D do /login e redesign final com imagem estática, partículas e responsividade.
 
-O que importa
-- Contratos backend usados no front sem acoplamento indevido a schema interno.
-- Fluxos obrigatórios: login/sessão, dashboard/pastas, conversa+mensagens+streaming, upload+processamento+status, RAG por pasta.
-- Segurança: JWT obrigatório, ownership por user_id, 404 cross-user, validação de payload, não logar segredos.
-- Observabilidade: logs por etapa em logs/semana-09 e logs de execução em docs/semana09/exec_logs.
+O que importa (estado atual)
+- Frontend em `/opt/article-canvas` (Vite + React 18 + Tailwind + Shadcn/UI).
+- Página `/login` redesenhada (estado final):
+  - z-0: orbs teal/azul + grid (atrás de tudo)
+  - z-10: imagem full-screen `object-fit: cover` (`/images/login-hero.png`)
+  - z-20: 120 partículas brilhantes (LCG determinístico, seed 0xdeadbeef), azul/teal, espalhadas em toda a tela
+  - z-30: texto hero ("Estudos potencializados por IA") + backdrop `rgba(0,0,0,0.78)` + `rounded-2xl`, totalmente responsivo (sm/lg breakpoints)
+  - z-40: botão "Login" top-right
+  - z-50: modal glassmorphism com formulário Entrar/Criar conta
+- Todas as páginas `/teste1`–`/teste7` deletadas. Componentes 3D (NeuralNetwork, DNAViewerOverlay, DNAHelix) deletados.
+- Packages 3D/viz desinstalados: three, R3F, drei, spline, 3dmol, babylon, plotly, visx, d3.
+- `vite.config.ts` limpo (sem bloco build customizado). `index.html` limpo (sem scripts externos).
+- Vite sobe em ~400ms sem erros.
 
-Estado final (confirmado)
-- Ajustes de compatibilidade no front aplicados (`/v1/me`, tipos de mensagens, bloqueio de envio durante stream, abort signals nas listagens).
-- Fluxo de upload no front com menor acoplamento indevido (sem update direto de status em `public.documents` durante polling).
-- Infra CORS alinhada com `https://article.drdiogoviana.com.br` em `infra/compose/.env`.
-- Selftests de integração executados com sucesso (auth/me, CRUD, streaming, upload/process, rag/search).
-- Evidência 100% criada em `docs/evidencias/9.3.1_front_alinhamento_infra_100pct.md`.
-- Cronograma 9.3.1 (Semana 09) atualizado para Concluído em 11/mar./2026.
+Estado infra (herdado de 2026-03-11 — 9.7.1)
+- API no compose bindada em `127.0.0.1:9011` com `security_opt: no-new-privileges` em api/worker.
+- CORS restrito a `https://article.drdiogoviana.com.br`.
+- Caddy com headers de hardening; TLS funcional em `https://apiarticle.drdiogoviana.com.br`.
+- Backup+restore smoke validado (103 jobs).
+- Evidência 100% em `docs/evidencias/9.7.1_deploy_producao_100pct.md`.
 
 Restrições de edição
-- Front em /opt/article-canvas permitido.
-- Backend/infra em /opt/article-saas apenas ajustes mínimos/aditivos (nesta sessão, somente CORS na infra).
-- Não logar segredos (somente len/sha256 quando necessário).
+- Mudanças mínimas, aditivas e reversíveis.
+- Não logar segredos.
+- Alterações de infra/backend somente quando explicitamente solicitadas.
 
-Definição de pronto (9.3.1 — 100%)
-- Front alinhado com contratos backend atuais.
-- Fluxos principais validados por selftests com logs reais.
-- Evidência 100%, cronograma e UCM atualizados.
+Próximos itens pendentes (cronograma)
+- 9.7.2 — Clusterização + réplicas (13d atrasado)
+- 9.7.3 — Monitoramento + alertas (13d atrasado)
+- 9.8.1 — Testes integrados (6d atrasado)
+- 9.8.2 — Hardening final + polimento (marco 29/mar/2026)

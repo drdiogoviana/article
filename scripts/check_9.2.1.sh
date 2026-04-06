@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
+
 
 TOKEN="${1:-}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,14 +13,14 @@ section() {
 }
 
 section "Health publico (/health)"
-if curl -fsS -o /dev/null -w "StatusCode: %{http_code}\n" "http://127.0.0.1:9001/health"; then
+if curl -fsS -o /dev/null -w "StatusCode: %{http_code}\n" "http://127.0.0.1:${API_LOCAL_PORT:-9011}/health"; then
   true
 else
   echo "Falha no /health"
 fi
 
 section "Me protegido sem token (/v1/me)"
-http_code="$(curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:9001/v1/me")" || true
+http_code="$(curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:${API_LOCAL_PORT:-9011}/v1/me")" || true
 echo "StatusCode: ${http_code}"
 
 section "Variaveis SUPABASE no container"
@@ -29,7 +32,7 @@ fi
 
 section "Testar /v1/me com token"
 if [ -n "$TOKEN" ]; then
-  http_code="$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:9001/v1/me")" || true
+  http_code="$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:${API_LOCAL_PORT:-9011}/v1/me")" || true
   echo "StatusCode: ${http_code}"
 else
   echo "Token nao informado. Obtenha com:"

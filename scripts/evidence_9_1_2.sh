@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
+
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$ROOT_DIR/infra/compose/.env"
@@ -64,11 +67,11 @@ PY
   echo
   echo "## HTTP"
   echo "\`\`\`"
-  echo "\$ curl -sS -i http://127.0.0.1:9001/health | head -n 12"
-  curl -sS -i http://127.0.0.1:9001/health | head -n 12
+  echo "\$ curl -sS -i http://127.0.0.1:${API_LOCAL_PORT:-9011}/health | head -n 12"
+  curl -sS -i http://127.0.0.1:${API_LOCAL_PORT:-9011}/health | head -n 12
   echo
-  echo "\$ curl -sS -i -H \"Authorization: Bearer ***\" http://127.0.0.1:9001/v1/ping | head -n 12"
-  curl -sS -i -H "Authorization: Bearer $token" http://127.0.0.1:9001/v1/ping | head -n 12
+  echo "\$ curl -sS -i -H \"Authorization: Bearer ***\" http://127.0.0.1:${API_LOCAL_PORT:-9011}/v1/ping | head -n 12"
+  curl -sS -i -H "Authorization: Bearer $token" http://127.0.0.1:${API_LOCAL_PORT:-9011}/v1/ping | head -n 12
   echo "\`\`\`"
 } > "$out_file"
 

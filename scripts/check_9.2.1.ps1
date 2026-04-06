@@ -9,9 +9,22 @@ function Write-Section($title) {
   Write-Host "== $title ==" -ForegroundColor Cyan
 }
 
+function Get-ApiLocalPort {
+  if ($env:API_LOCAL_PORT) { return $env:API_LOCAL_PORT }
+  $envPath = "/opt/article-saas/infra/compose/.env"
+  if (Test-Path $envPath) {
+    $line = Get-Content $envPath | Where-Object { $_ -match '^API_LOCAL_PORT=' } | Select-Object -First 1
+    if ($line) { return ($line -replace '^API_LOCAL_PORT=', '').Trim('"').Trim("'") }
+  }
+  return "9011"
+}
+
+$ApiLocalPort = Get-ApiLocalPort
+$ApiBase = "http://127.0.0.1:$ApiLocalPort"
+
 Write-Section "Health publico (/health)"
 try {
-  $resp = Invoke-WebRequest -Uri "http://127.0.0.1:9001/health" -Method Get -UseBasicParsing
+  $resp = Invoke-WebRequest -Uri "$ApiBase/health" -Method Get -UseBasicParsing
   Write-Host "StatusCode: $($resp.StatusCode)"
 } catch {
   Write-Host "Falha no /health: $($_.Exception.Message)" -ForegroundColor Red
@@ -19,7 +32,7 @@ try {
 
 Write-Section "Me protegido sem token (/v1/me)"
 try {
-  $resp = Invoke-WebRequest -Uri "http://127.0.0.1:9001/v1/me" -Method Get -UseBasicParsing
+  $resp = Invoke-WebRequest -Uri "$ApiBase/v1/me" -Method Get -UseBasicParsing
   Write-Host "StatusCode: $($resp.StatusCode)"
 } catch {
   if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
@@ -39,7 +52,7 @@ try {
 Write-Section "Testar /v1/me com token"
 if ($Token) {
   try {
-    $resp = Invoke-WebRequest -Uri "http://127.0.0.1:9001/v1/me" -Headers @{ Authorization = "Bearer $Token" } -UseBasicParsing
+    $resp = Invoke-WebRequest -Uri "$ApiBase/v1/me" -Headers @{ Authorization = "Bearer $Token" } -UseBasicParsing
     Write-Host "StatusCode: $($resp.StatusCode)"
   } catch {
     if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {

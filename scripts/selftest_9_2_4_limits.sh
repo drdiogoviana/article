@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
+
 
 ts=$(date +%Y%m%d_%H%M%S)
 log_file="docs/selftest_9_2_4_limits_${ts}.log"
 
 exec > >(tee -a "$log_file") 2>&1
 
-API_BASE="${API_BASE:-http://127.0.0.1:9001}"
+API_BASE="${API_BASE:-http://127.0.0.1:${API_LOCAL_PORT:-9011}}"
 TEST_JWT="${TEST_JWT:-REDACTED}"
 RATE_LIMIT_LOOP_MAX="${RATE_LIMIT_LOOP_MAX:-30}"
 QUOTA_LOOP_MAX="${QUOTA_LOOP_MAX:-30}"

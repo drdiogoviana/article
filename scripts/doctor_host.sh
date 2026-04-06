@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
+
 
 ok=1
 
@@ -39,13 +42,13 @@ if [[ ! -d "/opt/article-saas" ]]; then
   ok=0
 fi
 
-if ! ss -lntp | grep -qE '127\.0\.0\.1:9001\b'; then
-  note "port 9001 not listening on 127.0.0.1"
+if ! ss -lntp | grep -qE "127\\.0\\.0\\.1:${API_LOCAL_PORT:-9011}\\b"; then
+  note "port ${API_LOCAL_PORT:-9011} not listening on 127.0.0.1"
   ok=0
 fi
 
-if ! curl -sS http://127.0.0.1:9001/health >/dev/null; then
-  note "health check failed: http://127.0.0.1:9001/health"
+if ! curl -sS http://127.0.0.1:${API_LOCAL_PORT:-9011}/health >/dev/null; then
+  note "health check failed: http://127.0.0.1:${API_LOCAL_PORT:-9011}/health"
   ok=0
 fi
 

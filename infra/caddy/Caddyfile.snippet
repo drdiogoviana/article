@@ -1,13 +1,15 @@
 apiarticle.drdiogoviana.com.br {
     encode zstd gzip
 
-    reverse_proxy 127.0.0.1:9001
+    reverse_proxy 127.0.0.1:9011
 
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "no-referrer"
         X-Frame-Options "DENY"
+        Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+        Permissions-Policy "geolocation=(), camera=(), microphone=()"
     }
 
     # Log opcional. Ajuste o path conforme seu sistema.

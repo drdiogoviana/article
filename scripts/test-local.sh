@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
 
-BASE_URL="http://127.0.0.1:9001"
+
+BASE_URL="http://127.0.0.1:${API_LOCAL_PORT:-9011}"
 
 if ! command -v curl >/dev/null 2>&1; then
   echo "Rode no HOST/VPS"

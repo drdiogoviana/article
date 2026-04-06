@@ -27,7 +27,7 @@ ordem,item,tarefa,semana_num,percentual_semana,acumulado,tempo_estimado_horas,se
 26,9.5.4,Chunking + embeddings + indexação (pgvector),7,"70,00","100,00",10,Semana 07 - 16 a 22/Feb/26,22/fev./2026,,28/jan./2026,Concluído,02:43:00
 27,9.5.5,RAG por pasta (busca vetorial + contexto),7,"50,00","50,00",8,Semana 07 - 16 a 22/Feb/26,,,29/jan./2026,Concluído,03:57:00
 28,9.5.5,RAG por pasta (busca vetorial + contexto),8,"50,00","100,00",7,Semana 08 - 23/Feb a 01/Mar/26,1/mar./2026,1/mar./2026,29/jan./2026,Concluído,04:50:00
-29,9.7.1,"Deploy produção (TLS, secrets, backups, hardening)",9,"100,00","100,00",15,Semana 09 - 02/Mar a 08/Mar/26,8/mar./2026,8/mar./2026,,,
+29,9.7.1,"Deploy produção (TLS, secrets, backups, hardening)",9,"100,00","100,00",15,Semana 09 - 02/Mar a 08/Mar/26,8/mar./2026,8/mar./2026,11/mar./2026,Concluído,
 30,9.7.2,Clusterização + réplicas API/worker + estratégia de rollout,10,"100,00","100,00",15,Semana 10 - 09/Mar a 15/Mar/26,15/mar./2026,15/mar./2026,,,
 31,9.7.3,Monitoramento básico + alertas,10,"40,00","40,00",6,Semana 10 - 09/Mar a 15/Mar/26,15/mar./2026,,,,
 32,9.7.3,Monitoramento básico + alertas,10,"60,00","100,00",9,Semana 10 - 09/Mar a 15/Mar/26,15/mar./2026,15/mar./2026,,,

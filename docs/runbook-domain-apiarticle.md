@@ -2,7 +2,7 @@
 
 ## Contexto
 - Dominio `apiarticle.drdiogoviana.com.br` termina no Caddy.
-- O Caddy faz `reverse_proxy` para `127.0.0.1:9001` (API).
+- O Caddy faz `reverse_proxy` para `127.0.0.1:9011` (API).
 - A API nao expõe 8000 publicamente; apenas bind local e/ou via Caddy (443).
 
 ## Checklist Cloudflare
@@ -14,7 +14,7 @@
 ## Checklist VPS
 - Portas 80/443 acessiveis.
 - Caddy ativo.
-- API respondendo local em `http://127.0.0.1:9001/health`.
+- API respondendo local em `http://127.0.0.1:9011/health`.
 
 ## Execucao recomendada (HOST)
 - Opcao A (efemera): `export APIARTICLE_AUTH_TOKEN='...'`
@@ -37,7 +37,7 @@
 - GET e HEAD em `/health` retornam 200.
 - `/v1/ping` retorna 200 com `Authorization: Bearer <token>` valido.
 - Sem segredos no repositorio.
-- API acessivel apenas via 127.0.0.1:9001 e/ou Caddy.
+- API acessivel apenas via 127.0.0.1:9011 e/ou Caddy.
 
 ## Risco lateral: porta 8000 (rag-agent)
 - Se houver servico expondo `0.0.0.0:8000` no host, mitigue com bind em `127.0.0.1`, firewall, reverse proxy + autenticacao.

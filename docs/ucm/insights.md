@@ -63,3 +63,34 @@ Insights (com datas)
 - 2026-03-11: Infra CORS atualizada em /opt/article-saas/infra/compose/.env com CORS_ORIGINS=https://article.drdiogoviana.com.br.
 - 2026-03-11: Selftests 9.3.1 executados com sucesso (auth/me, CRUD, streaming, upload/process, rag/search). Logs em docs/semana09/exec_logs com prefixo 9_3_1_front_infra_*.
 - 2026-03-11: Evidência 100% criada em docs/evidencias/9.3.1_front_alinhamento_infra_100pct.md e cronograma (linha 9.3.1 Semana 09) marcado como Concluído.
+- 2026-03-11: Pós-deploy validado. API pública em `https://apiarticle.drdiogoviana.com.br` responde `/health`=200 e `/v1/me` sem token=401 JSON (`{"detail":"unauthorized"}`).
+- 2026-03-11: CORS da API confirmado para origem `https://article.drdiogoviana.com.br` com preflight 200 em `/v1/folders`.
+- 2026-03-11: Erro `placeholder.supabase.co` foi causado por env ausente no Vercel; correção aplicada com `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLIC_TOKEN` + `VITE_API_BASE_URL`.
+- 2026-03-11: Frontend publicado com ajustes de deploy e env: commits `ff72698` e `1d4cef7` em `drdiogoviana/article-canvas`.
+- 2026-03-11: Infra/API publicada com exposição da porta pública da API para troubleshooting externo: commit `700190b` em `drdiogoviana/article`.
+- 2026-03-11: Etapa 9.3.1 considerada concluída ponta-a-ponta (desenvolvimento + integração + validação operacional de acesso).
+- 2026-03-11: Sessão 9.7.1 iniciada e concluída com foco em deploy produção (TLS/secrets/backups/hardening) sem alterações no frontend.
+- 2026-03-11: `infra/compose/docker-compose.yml` endurecido com bind local da API (`127.0.0.1:9001`), `restart: unless-stopped` e `security_opt: no-new-privileges` para api/worker.
+- 2026-03-11: `infra/compose/.env` ajustado para produção (`APP_ENV=prod`, CORS restritivo para domínio do front, regex dinâmica desativada, `API_BIND=127.0.0.1`).
+- 2026-03-11: `infra/caddy/Caddyfile.snippet` atualizado com `Content-Security-Policy` e `Permissions-Policy`; `scripts/caddy-apply.sh` executado com reload e backup em `/etc/caddy/Caddyfile.bak.20260311-141351`.
+- 2026-03-11: Smoke de produção executado com sucesso via `scripts/selftest_9_7_1_smoke_prod.sh` (log: `docs/semana09/exec_logs/9_7_1_smoke_prod_20260311_141358.log`).
+- 2026-03-11: Backup/restore smoke executado com sucesso via `scripts/backup_restore_smoke_9_7_1.sh`; dumps criados e restore validado (`restored_jobs_count=103`) no log `docs/semana09/exec_logs/9_7_1_backup_restore_smoke_20260311_141306.log`.
+- 2026-03-11: TLS/CORS pós-reload validados em `docs/semana09/exec_logs/9_7_1_tls_headers_20260311_141504.log` com headers de hardening e `access-control-allow-origin=https://article.drdiogoviana.com.br`.
+- 2026-03-11: Cronograma oficial de `docs/inputs/00-cronograma.csv` está truncado (sem linhas 9.7.x/9.8.x); atualização de status 9.7.1 realizada em `docs/tmp/cronograma.csv` (linha 30 -> Concluído em 11/mar./2026).
+- 2026-03-11: Porta local da API do Article-SaaS alterada de `127.0.0.1:9001` para `127.0.0.1:9011` para evitar ambiguidade operacional com outros projetos ativos no host; `rag-agent` mantido inalterado em `0.0.0.0:8000`.
+- 2026-03-11: Compose/Caddy/scripts de operação e selftests ajustados para `API_LOCAL_PORT=9011`; validação confirmou `9001` fechado localmente e externamente, com `https://apiarticle.drdiogoviana.com.br` operacional via Caddy.
+- 2026-03-11: Padronização adicional concluída: scripts `.sh` que usam `API_LOCAL_PORT` agora carregam automaticamente `infra/compose/.env` via `scripts/_lib_api_port.sh`, preservando override por variável de ambiente e fallback `9011`.
+- 2026-03-11: `scripts/check_9.2.1.ps1` e `scripts/supa_login_ping.py` também passaram a resolver porta local da API por `API_LOCAL_PORT` (env/.env).
+
+- 2026-03-29: Sessão de UI/UX no frontend `/opt/article-canvas`. Stack: Vite + React 18 + Tailwind + Shadcn/UI. @react-three/fiber v8 (não v9 — v9 exige React 19) instalado com drei + three.
+- 2026-03-29: /login redesenhado com design system do CLAUDE.md: fundo #0F172A, acento azul #3B82F6 e teal #14B8A6. NeuralNetwork R3F (rede de nós + arestas) ocupa tela inteira (layer z-10).
+- 2026-03-29: DNA 3Dmol (1BNA do RCSB PDB) sobreposto à frente da NeuralNetwork (layer z-20) com mix-blend-mode:screen para fundo transparente. rotate(45,X) + spin(Z) = rotação helicoidal autônoma.
+- 2026-03-29: Formulário de login movido para modal popup (botão "Login" top-right, ESC para fechar, click fora fecha). Texto hero centralizado verticalmente no lado esquerdo.
+- 2026-03-29: /teste1 = hélice DNA R3F (Three.js); /teste2 = Spline; /teste3 = 3Dmol (1BNA); /teste4 = Plotly 3D scatter; /teste5 = Babylon.js; /teste6 = Cesium canvas; /teste7 = Visx+D3 force graph.
+- 2026-03-29: OOM no build resolvido externalizando 3dmol (eval-based, 514KB) e @babylonjs/core (400+ ESM) para public/libs/ com scripts no index.html. vite.config.ts: minify:false + manualChunks + external.
+- 2026-03-29: plotly.js-basic-dist-min usado via createPlotlyComponent factory para reduzir bundle de 6MB → 1.6MB. Build final: ✓ em ~50s com NODE_OPTIONS=--max-old-space-size=3000.
+- 2026-03-29 (cont.): Todos os elementos 3D removidos do /login (NeuralNetwork + DNAViewerOverlay). /teste1-/teste7 deletados. Packages three/R3F/drei/spline/3dmol/babylon/plotly/visx/d3 desinstalados. vite.config.ts limpo. Vite: 407ms, sem erros.
+- 2026-03-29 (cont.): /login agora usa imagem estática `/images/login-hero.png` em `object-fit: cover` full-screen (z-10). Layering: z-0 orbs+grid → z-10 imagem → z-20 partículas → z-30 texto+backdrop → z-40 botão → z-50 modal.
+- 2026-03-29 (cont.): Partículas geradas por LCG determinístico (seed 0xdeadbeef) — 120 pontos azul/teal espalhados aleatoriamente em toda a tela (top 1–97%, left 1–98%), size 2–5px.
+- 2026-03-29 (cont.): Texto hero com backdrop rgba(0,0,0,0.78) + rounded-2xl. Título: "Estudos potencializados por IA". Parágrafo: text-white. Responsivo: breakpoints sm/lg para mobile (centralizado, text-3xl) e desktop (left-aligned, text-5xl).
+- 2026-03-29 (cont.): Log da sessão em /opt/article-saas/logs/semana-10/2026-03-29_login_ui_cleanup_e_redesign.log.

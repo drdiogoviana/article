@@ -1,0 +1,41 @@
+2026-03-29 sessao UI/UX login — etapas concluidas:
+
+E1 — Cleanup 3D e /teste1-/teste7
+  - Removidos layers NeuralNetwork (z-10) e DNAViewerOverlay (z-20) do /login
+  - Deletados: Teste1-7.tsx, NeuralNetwork.tsx, DNAViewerOverlay.tsx, DNAHelix.tsx
+  - Deletados: public/libs/3dmol.js, public/libs/babylon.js
+  - Removidos imports/rotas /teste1-/teste7 do App.tsx
+  - Removido bloco build completo (minify, external, manualChunks) do vite.config.ts
+  - Removidas tags <script src="/libs/..."> do index.html
+  - npm uninstall: three, @react-three/fiber, @react-three/drei, @splinetool/react-spline,
+    @splinetool/runtime, 3dmol, babylonjs, @babylonjs/core, react-plotly.js, plotly.js,
+    plotly.js-basic-dist-min, @visx/network, @visx/group, @visx/zoom, d3, d3-force,
+    @types/three, @types/d3
+  - Vite voltou a subir: 407ms, sem erros
+
+E2 — Pasta e imagem de login
+  - Criado /opt/article-canvas/public/images/
+  - Login.tsx: <img src="/images/login-hero.png" object-fit:cover full-screen z-10
+
+E3 — Reorganizacao de camadas e imagem full-screen cover
+  - z-0: orbs teal/azul + grid (atras de tudo)
+  - z-10: imagem full-screen object-fit:cover + object-position:center
+  - z-20: 120 particulas (LCG deterministico, antes 24, antes 8) espalhadas em toda a tela
+  - z-30: texto hero + backdrop escuro rounded-2xl
+  - z-40: botao Login
+  - z-50: modal
+
+E4 — Ajustes visuais
+  - Backdrop do texto: rgba(0,0,0,0.30) -> 0.55 -> 0.78 (menos transparente)
+  - Particulas: 8 -> 24 -> 120 via gerador LCG deterministico (seed 0xdeadbeef)
+  - Texto "Pesquisa cientifica potencializada por IA" -> "Estudos potencializados por IA"
+  - Paragrafo: text-slate-400 -> text-white
+
+E5 — Responsividade do bloco de texto
+  - Outer: justify-center sm:justify-start, px-4 sm:px-10 lg:px-20
+  - Box: max-w-xs sm:max-w-md lg:max-w-lg, px-5 py-6 sm:px-8 sm:py-8
+  - Icone logo: w-8 h-8 sm:w-10 sm:h-10
+  - Titulo: text-3xl sm:text-4xl lg:text-5xl
+  - Paragrafo: text-sm sm:text-base lg:text-lg
+
+E6 — UCM atualizado (context/todos/insights + este log)

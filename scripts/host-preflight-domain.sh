@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/_lib_api_port.sh"
+load_api_local_port "${API_LOCAL_PORT:-}"
+
 
 if ! command -v systemctl >/dev/null 2>&1 || ! command -v ss >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1 || ! command -v getent >/dev/null 2>&1; then
   echo "Rode no HOST/VPS"
@@ -18,8 +21,8 @@ echo "== DNS apiarticle.drdiogoviana.com.br =="
 getent hosts apiarticle.drdiogoviana.com.br || true
 
 echo
-echo "== Local API (9001) =="
-curl -i --connect-timeout 3 --max-time 10 http://127.0.0.1:9001/health || true
+echo "== Local API (9011) =="
+curl -i --connect-timeout 3 --max-time 10 http://127.0.0.1:${API_LOCAL_PORT:-9011}/health || true
 
 echo
 echo "== Remote health (HTTPS) =="
